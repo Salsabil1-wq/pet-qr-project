@@ -93,6 +93,7 @@ LOGIN_MAX_ATTEMPTS = int(os.environ.get('LOGIN_MAX_ATTEMPTS', '5'))
 LOGIN_LOCKOUT_SECONDS = int(os.environ.get('LOGIN_LOCKOUT_SECONDS', '900'))
 MIN_PASSWORD_LENGTH = int(os.environ.get('MIN_PASSWORD_LENGTH', '12'))
 SCAN_EVENT_RETENTION_DAYS = int(os.environ.get('SCAN_EVENT_RETENTION_DAYS', '365'))
+ADMIN_SECRET = os.environ.get('ADMIN_SECRET', '').strip()
 LOGIN_ATTEMPTS = {}
 
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
@@ -1090,6 +1091,16 @@ def home():
 def login():
     if current_user.is_authenticated:
         return redirect(url_for('dashboard'))
+
+    if ADMIN_SECRET:
+        code = request.form.get('_access_code', '') or request.args.get('code', '')
+        session_code = session.get('_admin_access_code', '')
+        if code != ADMIN_SECRET and session_code != ADMIN_SECRET:
+            if request.method == 'POST':
+                return render_template('login.html', ask_code=True, code_error=True)
+            return render_template('login.html', ask_code=True)
+        if code == ADMIN_SECRET:
+            session['_admin_access_code'] = ADMIN_SECRET
 
     if request.method == 'POST':
         remaining_lockout = get_login_lockout_seconds_remaining()

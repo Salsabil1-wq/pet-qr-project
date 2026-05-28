@@ -11,31 +11,46 @@
     <div class="login-wrapper">
         <div class="login-card shadow-lg">
             <img src="{{ url_for('static', filename='logo.png') }}" alt="Pet ID Logo" class="login-logo" onerror="this.style.display='none'">
-            <h2 class="mb-3">Pet ID Admin</h2>
-            <p class="text-muted-small mb-4">Secure admin access for your pet QR reunion dashboard.</p>
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    {% endfor %}
+            {% if ask_code %}
+                <h2 class="mb-3">Admin Access</h2>
+                <p class="text-muted-small mb-4">Enter the admin access code to continue.</p>
+                {% if code_error %}
+                    <div class="alert alert-danger" role="alert">Invalid access code.</div>
                 {% endif %}
-            {% endwith %}
-            <form method="POST" class="login-form">
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-                <div class="mb-3">
-                    <label class="form-label">Username</label>
-                    <input type="text" name="username" class="form-control" placeholder="admin">
-                </div>
-                <div class="mb-4">
-                    <label class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control" placeholder="admin123">
-                </div>
-                <button type="submit" class="btn btn-primary w-100">Login</button>
-            </form>
-            <p class="text-muted-small mt-4">Default admin: <strong>admin</strong> / password: <strong>admin123</strong></p>
+                <form method="POST" class="login-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-4">
+                        <label class="form-label">Access Code</label>
+                        <input type="password" name="_access_code" class="form-control" placeholder="Enter code" autofocus>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Continue</button>
+                </form>
+            {% else %}
+                <h2 class="mb-3">Pet ID Admin</h2>
+                <p class="text-muted-small mb-4">Secure admin access for your pet QR reunion dashboard.</p>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                <form method="POST" class="login-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="admin">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+            {% endif %}
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
