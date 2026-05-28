@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="mb-4">Edit Pet</h1>
+<p class="text-muted-small mb-4">Update any fields you want. Images are optional and can stay the same.</p>
+<form method="POST" enctype="multipart/form-data" class="row g-4">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="col-12">
+        <h3 class="form-section-title">English</h3>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Pet Name (EN)</label>
+        <input type="text" name="pet_name" placeholder="Dog Name" class="form-control" value="{{ pet.pet_name }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Primary Owner (EN)</label>
+        <input type="text" name="owner1_name" placeholder="Primary Owner" class="form-control" value="{{ pet.owner1_name }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Phone Number</label>
+        <input type="text" name="owner1_phone" placeholder="Phone" class="form-control" value="{{ pet.owner1_phone }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Primary Owner Email</label>
+        <input type="email" name="owner1_email" placeholder="owner@example.com" class="form-control" value="{{ pet.owner1_email }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Secondary Owner (EN)</label>
+        <input type="text" name="owner2_name" placeholder="Secondary Owner" class="form-control" value="{{ pet.owner2_name }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Secondary Phone</label>
+        <input type="text" name="owner2_phone" placeholder="Secondary Phone" class="form-control" value="{{ pet.owner2_phone }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Secondary Owner Email</label>
+        <input type="email" name="owner2_email" placeholder="secondary@example.com" class="form-control" value="{{ pet.owner2_email }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">City (EN)</label>
+        <input type="text" name="city" placeholder="City" class="form-control" value="{{ pet.city }}">
+    </div>
+    <div class="col-12">
+        <label class="form-label">Medical Conditions (EN)</label>
+        <textarea name="medical" class="form-control" rows="3">{{ pet.medical }}</textarea>
+    </div>
+    <div class="col-12">
+        <label class="form-label">Behavior (EN)</label>
+        <textarea name="behavior" class="form-control" rows="3">{{ pet.behavior }}</textarea>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Microchipped (EN)</label>
+        <input type="text" name="microchip" placeholder="Yes / No" class="form-control" value="{{ pet.microchip }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Message (EN)</label>
+        <textarea name="message" class="form-control" rows="2">{{ pet.message }}</textarea>
+    </div>
+
+    <div class="col-12">
+        <h3 class="form-section-title">العربية</h3>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">اسم الحيوان (AR)</label>
+        <input type="text" name="pet_name_ar" placeholder="ماكس" class="form-control" value="{{ pet.pet_name_ar }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">المالك الأساسي (AR)</label>
+        <input type="text" name="owner1_name_ar" placeholder="اسم المالك" class="form-control" value="{{ pet.owner1_name_ar }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">المالك الثاني (AR)</label>
+        <input type="text" name="owner2_name_ar" placeholder="اسم المالك الثاني" class="form-control" value="{{ pet.owner2_name_ar }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">المدينة (AR)</label>
+        <input type="text" name="city_ar" placeholder="المدينة" class="form-control" value="{{ pet.city_ar }}">
+    </div>
+    <div class="col-12">
+        <label class="form-label">الحالات الصحية (AR)</label>
+        <textarea name="medical_ar" class="form-control" rows="3">{{ pet.medical_ar }}</textarea>
+    </div>
+    <div class="col-12">
+        <label class="form-label">السلوك (AR)</label>
+        <textarea name="behavior_ar" class="form-control" rows="3">{{ pet.behavior_ar }}</textarea>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">هل يوجد شريحة إلكترونية (AR)</label>
+        <input type="text" name="microchip_ar" placeholder="نعم / لا" class="form-control" value="{{ pet.microchip_ar }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">رسالة (AR)</label>
+        <textarea name="message_ar" class="form-control" rows="2">{{ pet.message_ar }}</textarea>
+    </div>
+
+    <div class="col-12">
+        <h3 class="form-section-title">Français</h3>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Nom de l'animal (FR)</label>
+        <input type="text" name="pet_name_fr" placeholder="Max" class="form-control" value="{{ pet.pet_name_fr }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Propriétaire principal (FR)</label>
+        <input type="text" name="owner1_name_fr" placeholder="Nom du propriétaire" class="form-control" value="{{ pet.owner1_name_fr }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Propriétaire secondaire (FR)</label>
+        <input type="text" name="owner2_name_fr" placeholder="Nom secondaire" class="form-control" value="{{ pet.owner2_name_fr }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Ville (FR)</label>
+        <input type="text" name="city_fr" placeholder="Ville" class="form-control" value="{{ pet.city_fr }}">
+    </div>
+    <div class="col-12">
+        <label class="form-label">Conditions médicales (FR)</label>
+        <textarea name="medical_fr" class="form-control" rows="3">{{ pet.medical_fr }}</textarea>
+    </div>
+    <div class="col-12">
+        <label class="form-label">Comportement (FR)</label>
+        <textarea name="behavior_fr" class="form-control" rows="3">{{ pet.behavior_fr }}</textarea>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Puces électroniques (FR)</label>
+        <input type="text" name="microchip_fr" placeholder="Oui / Non" class="form-control" value="{{ pet.microchip_fr }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Message (FR)</label>
+        <textarea name="message_fr" class="form-control" rows="2">{{ pet.message_fr }}</textarea>
+    </div>
+
+    <div class="col-12">
+        <h3 class="form-section-title">Emergency Info</h3>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Home Address</label>
+        <input type="text" name="home_address" placeholder="123 Main St, City" class="form-control" value="{{ pet.home_address }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Emergency Vet Phone</label>
+        <input type="text" name="emergency_vet_phone" placeholder="+123456789" class="form-control" value="{{ pet.emergency_vet_phone }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Family Alert / Group Link</label>
+        <input type="text" name="family_alert_link" placeholder="WhatsApp or Telegram link" class="form-control" value="{{ pet.family_alert_link }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Reward Offer</label>
+        <input type="text" name="reward_text" placeholder="Cash reward details" class="form-control" value="{{ pet.reward_text }}">
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="lost" id="lost" {% if pet.lost %}checked{% endif %}>
+            <label class="form-check-label" for="lost">
+                Mark this pet as lost and show the urgent banner on the public page.
+            </label>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card p-3">
+            <h5 class="mb-3">Current Images</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <p class="fw-semibold mb-2">Pet Image</p>
+                    {% if pet.pet_image %}
+                        <img src="{{ url_for('static', filename='uploads/pets/' + pet.pet_image) }}" alt="Current pet image" class="img-fluid rounded mb-2" style="max-height: 220px; object-fit: cover; width: 100%;">
+                    {% else %}
+                        <div class="alert alert-secondary mb-0">No pet image saved yet.</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <p class="fw-semibold mb-2">Owner Image</p>
+                    {% if pet.owner_image %}
+                        <img src="{{ url_for('static', filename='uploads/owners/' + pet.owner_image) }}" alt="Current owner image" class="img-fluid rounded mb-2" style="max-height: 220px; object-fit: cover; width: 100%;">
+                    {% else %}
+                        <div class="alert alert-secondary mb-0">No owner image saved yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mt-3">
+                <p class="fw-semibold mb-2">Pet Gallery Photos</p>
+                {% if pet.photos|selectattr('category', 'equalto', 'pet')|list|length > 0 %}
+                    <div class="row g-3">
+                        {% for photo in pet.photos %}
+                            {% if photo.category == 'pet' %}
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <img src="{{ url_for('static', filename='uploads/pets/' + photo.filename) }}" alt="Pet gallery photo" class="img-fluid rounded" style="height: 120px; width: 100%; object-fit: cover;">
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-secondary mb-0">No pet gallery photos saved yet.</div>
+                {% endif %}
+            </div>
+            <div class="mt-3">
+                <p class="fw-semibold mb-2">Owner Gallery Photos</p>
+                {% if pet.photos|selectattr('category', 'equalto', 'owner')|list|length > 0 %}
+                    <div class="row g-3">
+                        {% for photo in pet.photos %}
+                            {% if photo.category == 'owner' %}
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <img src="{{ url_for('static', filename='uploads/owners/' + photo.filename) }}" alt="Owner gallery photo" class="img-fluid rounded" style="height: 120px; width: 100%; object-fit: cover;">
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-secondary mb-0">No owner gallery photos saved yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Replace Pet Image</label>
+        <input type="file" name="pet_image" class="form-control">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Replace Owner Image</label>
+        <input type="file" name="owner_image" class="form-control">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Add More Dog Photos</label>
+        <input type="file" name="pet_images" class="form-control" multiple>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Add More Owner Photos</label>
+        <input type="file" name="owner_images" class="form-control" multiple>
+    </div>
+    <div class="col-12 pt-2">
+        <button class="btn btn-primary btn-lg">Update Pet</button>
+    </div>
+</form>
+{% endblock %}

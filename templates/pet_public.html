@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ pet_text.pet_name or 'Pet' }} - Pet ID</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .alert-banner { background: linear-gradient(135deg, #fee2e2, #fef2f2); border: 2px solid #dc2626; }
+        .alert-banner h4 { color: #dc2626; margin: 0; }
+        .pet-info-section { margin: 40px 0; }
+        .pet-photo-box { border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1); background: #f8fafc; }
+        .pet-photo {
+            width: 100%;
+            height: auto;
+            max-height: 520px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+            background: #f8fafc;
+        }
+        .pet-photo-placeholder {
+            height: 350px;
+            display: grid;
+            place-items: center;
+            font-size: 5rem;
+            background: radial-gradient(circle, #bfdbfe, #e2e8f0);
+        }
+        .pet-details-box { background: white; border-radius: 20px; padding: 35px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+        .pet-details-box h3 { color: #102a43; margin-bottom: 25px; font-weight: 700; }
+        .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .detail-item { display: flex; flex-direction: column; gap: 5px; }
+        .detail-label { font-weight: 600; color: #64748b; font-size: 0.9rem; }
+        .detail-value { color: #102a43; font-size: 1.05rem; }
+        .detail-item.full-width { grid-column: 1 / -1; }
+        .owner-info-section { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+        .owner-info-section h3 { color: #102a43; margin-bottom: 25px; font-weight: 700; }
+        .owner-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .owner-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 20px; }
+        .owner-card h5 { color: #475569; font-size: 0.95rem; margin-bottom: 12px; }
+        .owner-name { font-size: 1.25rem; font-weight: 700; color: #102a43; margin: 0; }
+        .owner-phone { color: #3b82f6; font-weight: 600; margin: 8px 0 0; }
+        .action-section { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+        .action-section h3 { color: #102a43; margin-bottom: 30px; font-weight: 700; }
+        .action-buttons-vertical { display: flex; flex-direction: column; gap: 18px; }
+        .action-btn-card { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border-radius: 22px; background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(248,250,252,0.96)); border: 1px solid #e2e8f0; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08); text-decoration: none; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; font: inherit; cursor: pointer; text-align: left; }
+        .action-btn-card:hover { transform: translateY(-2px); box-shadow: 0 22px 44px rgba(15, 23, 42, 0.14); border-color: #cbd5e1; }
+        .action-icon { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 18px; font-size: 1.8rem; line-height: 1; background: rgba(59, 130, 246, 0.09); overflow: hidden; }
+        .action-icon svg { width: 28px; height: 28px; display: block; }
+        .action-btn-card--call { border-left: 5px solid #dc2626; }
+        .action-btn-card--sms { border-left: 5px solid #f59e0b; }
+        .action-btn-card--whatsapp { border-left: 5px solid #10b981; }
+        .action-btn-card--maps { border-left: 5px solid #3b82f6; }
+        .action-btn-card--vet { border-left: 5px solid #ec4899; }
+        .action-btn-card--alert { border-left: 5px solid #f97316; }
+        .action-btn-card--share { border-left: 5px solid #06b6d4; }
+        .action-btn-card--about { border-left: 5px solid #8b5cf6; }
+        .action-content { flex: 1; }
+        .action-title { margin: 0 0 6px; color: #102a43; font-weight: 800; font-size: 1.08rem; }
+        .action-description { margin: 0; color: #475569; line-height: 1.7; font-size: 0.96rem; }
+        @media (max-width: 768px) {
+            .details-grid { grid-template-columns: 1fr; }
+            .action-btn-card { padding: 18px 20px; gap: 14px; align-items: flex-start; }
+            .action-icon { width: 48px; height: 48px; font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="public-banner public-banner--hero">
+        <div>
+            <h1>{{ pet_text.pet_name or 'Unnamed Pet' }}</h1>
+            <p class="lead">{% if lang == 'ar' %}صفحة معلومات عامة للحيوان{% elif lang == 'fr' %}Page d'informations publiques pour l'animal{% else %}Public pet information page{% endif %}</p>
+        </div>
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Pet ID Logo" class="about-logo">
+    </div>
+
+    <div class="language-switcher mb-4">
+        <a href="{{ url_for('public_pet', unique_id=pet.unique_id, lang='ar') }}" class="btn btn-outline-primary btn-sm {% if lang == 'ar' %}active{% endif %}">العربية</a>
+        <a href="{{ url_for('public_pet', unique_id=pet.unique_id, lang='en') }}" class="btn btn-outline-primary btn-sm {% if lang == 'en' %}active{% endif %}">English</a>
+        <a href="{{ url_for('public_pet', unique_id=pet.unique_id, lang='fr') }}" class="btn btn-outline-primary btn-sm {% if lang == 'fr' %}active{% endif %}">Français</a>
+    </div>
+
+    <div class="public-container">
+        {% if show_lost_banner %}
+            <div class="alert alert-danger alert-banner" role="alert">
+                <h4>🚨 {% if lang == 'ar' %}طوارئ - الحيوان مفقود!{% elif lang == 'fr' %}Urgence - Animal perdu!{% else %}Emergency - Pet Lost!{% endif %}</h4>
+                <p class="mb-0">
+                    {% if lang == 'ar' %}هذا الحيوان مفقود! الرجاء المساعدة في إعادته إلى أسياده أو إلى موطنه بأسرع وقت ممكن. اتصل بالمالك أو شارك الموقع.{% elif lang == 'fr' %}Cet animal est perdu ! Aidez-nous à le ramener à ses propriétaires immédiatement. Appelez le propriétaire ou partagez l'emplacement.{% else %}This pet is lost! Please help reunite them with their family right away. Call the owner or share the location.{% endif %}
+                </p>
+            </div>
+        {% endif %}
+
+        <div class="pet-info-section">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="pet-photo-box">
+                        {% if pet.pet_image %}
+                            <img class="pet-photo" src="{{ url_for('static', filename='uploads/pets/' ~ pet.pet_image) }}" alt="{{ pet_text.pet_name }}">
+                        {% elif pet_photos|length > 0 %}
+                            <img class="pet-photo" src="{{ url_for('static', filename='uploads/pets/' ~ pet_photos[0].filename) }}" alt="{{ pet_text.pet_name }}">
+                        {% else %}
+                            <div class="pet-photo-placeholder">🐾</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="pet-details-box">
+                        <h3>{% if lang == 'ar' %}معلومات الحيوان{% elif lang == 'fr' %}Informations sur l'animal{% else %}Pet Details{% endif %}</h3>
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">{% if lang == 'ar' %}الاسم{% elif lang == 'fr' %}Nom{% else %}Name{% endif %}</span>
+                                <span class="detail-value">{{ pet_text.pet_name or '—' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">{% if lang == 'ar' %}المدينة{% elif lang == 'fr' %}Ville{% else %}City{% endif %}</span>
+                                <span class="detail-value">{{ pet_text.city or '—' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">{% if lang == 'ar' %}السلوك{% elif lang == 'fr' %}Comportement{% else %}Behavior{% endif %}</span>
+                                <span class="detail-value">{{ pet_text.behavior or '—' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">{% if lang == 'ar' %}المعلومات الصحية{% elif lang == 'fr' %}Conditions médicales{% else %}Medical Info{% endif %}</span>
+                                <span class="detail-value">{{ pet_text.medical or '—' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">{% if lang == 'ar' %}شريحة إلكترونية{% elif lang == 'fr' %}Micropuce{% else %}Microchip{% endif %}</span>
+                                <span class="detail-value">{{ pet_text.microchip or '—' }}</span>
+                            </div>
+                            {% if pet_text.message != '—' %}
+                                <div class="detail-item full-width">
+                                    <span class="detail-label">{% if lang == 'ar' %}ملاحظات{% elif lang == 'fr' %}Notes{% else %}Notes{% endif %}</span>
+                                    <span class="detail-value">{{ pet_text.message or '—' }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gallery-section mt-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <h3 class="mb-1">{% if lang == 'ar' %}صور الحيوان{% elif lang == 'fr' %}Photos de l’animal{% else %}Pet Photos{% endif %}</h3>
+                    <p class="mb-0 text-muted">{% if lang == 'ar' %}كل صور الحيوان المرتبطة بهذا السجل.{% elif lang == 'fr' %}Toutes les photos de l’animal associées à cet enregistrement.{% else %}All pet photos attached to this record.{% endif %}</p>
+                </div>
+                <a href="{{ url_for('photo_gallery', unique_id=pet.unique_id, lang=lang) }}" class="btn btn-outline-primary btn-sm">
+                    {% if lang == 'ar' %}عرض كل الصور{% elif lang == 'fr' %}Voir toutes les photos{% else %}View all photos{% endif %}
+                </a>
+            </div>
+            {% if pet_photos|length > 0 %}
+                <div class="photo-gallery">
+                    {% for photo in pet_photos %}
+                        <div class="gallery-card">
+                            <img src="{{ url_for('static', filename='uploads/pets/' ~ photo.filename) }}" alt="Pet photo" class="gallery-thumb">
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="info-box">{% if lang == 'ar' %}لا توجد صور للحيوان بعد.{% elif lang == 'fr' %}Aucune photo de l’animal n’est encore disponible.{% else %}No pet photos uploaded yet.{% endif %}</div>
+            {% endif %}
+        </div>
+
+        <div class="gallery-section mt-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <h3 class="mb-1">{% if lang == 'ar' %}صور المالك{% elif lang == 'fr' %}Photos du propriétaire{% else %}Owner Photos{% endif %}</h3>
+                    <p class="mb-0 text-muted">{% if lang == 'ar' %}كل صور المالك المرتبطة بهذا السجل.{% elif lang == 'fr' %}Toutes les photos du propriétaire associées à cet enregistrement.{% else %}All owner photos attached to this record.{% endif %}</p>
+                </div>
+                <a href="{{ url_for('photo_gallery', unique_id=pet.unique_id, lang=lang) }}" class="btn btn-outline-primary btn-sm">
+                    {% if lang == 'ar' %}عرض كل الصور{% elif lang == 'fr' %}Voir toutes les photos{% else %}View all photos{% endif %}
+                </a>
+            </div>
+            {% if owner_photos|length > 0 %}
+                <div class="photo-gallery">
+                    {% for photo in owner_photos %}
+                        <div class="gallery-card">
+                            <img src="{{ url_for('static', filename='uploads/owners/' ~ photo.filename) }}" alt="Owner photo" class="gallery-thumb">
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="info-box">{% if lang == 'ar' %}لا توجد صور للمالك بعد.{% elif lang == 'fr' %}Aucune photo du propriétaire n’est encore disponible.{% else %}No owner photos uploaded yet.{% endif %}</div>
+            {% endif %}
+        </div>
+
+        <div class="owner-info-section">
+            <h3>{% if lang == 'ar' %}معلومات المالك{% elif lang == 'fr' %}Informations du propriétaire{% else %}Owner Information{% endif %}</h3>
+            <div class="owner-cards">
+                <div class="owner-card">
+                    <h5>{% if lang == 'ar' %}المالك الأساسي{% elif lang == 'fr' %}Propriétaire principal{% else %}Primary Owner{% endif %}</h5>
+                    <p class="owner-name">{{ pet_text.owner1_name or '—' }}</p>
+                    {% if pet.owner1_phone %}
+                        <p class="owner-phone">{{ pet.owner1_phone }}</p>
+                    {% endif %}
+                </div>
+                {% if pet_text.owner2_name != '—' %}
+                    <div class="owner-card">
+                        <h5>{% if lang == 'ar' %}المالك الثانوي{% elif lang == 'fr' %}Propriétaire secondaire{% else %}Secondary Owner{% endif %}</h5>
+                        <p class="owner-name">{{ pet_text.owner2_name or '—' }}</p>
+                        {% if pet.owner2_phone %}
+                            <p class="owner-phone">{{ pet.owner2_phone }}</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="action-section mt-5">
+            <h3>{% if lang == 'ar' %}كيف يمكنني المساعدة في إعادة الحيوان{% elif lang == 'fr' %}Comment aider à retrouver l'animal{% else %}How to Help Find This Pet{% endif %}</h3>
+            <div class="action-buttons-vertical">
+                {% if primary_phone %}
+                    <a href="tel:{{ primary_phone }}" class="action-btn-card action-btn-card--call">
+                        <div class="action-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#DC2626" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.04 21 3 13.96 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.24.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.2 2.2z"/>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <p class="action-title">{% if lang == 'ar' %}اتصل الآن{% elif lang == 'fr' %}Appelez maintenant{% else %}Call Owner Now{% endif %}</p>
+                            <p class="action-description">
+                                {% if lang == 'ar' %}تحدث مع المالك مباشرة لشرح أين وجدته وما حالته الآن.{% elif lang == 'fr' %}Parlez directement au propriétaire pour décrire où vous avez trouvé son animal et son état actuel.{% else %}Speak directly with the owner to describe where you found their pet and its current condition.{% endif %}
+                            </p>
+                        </div>
+                    </a>
+                    <a href="sms:{{ primary_phone }}" class="action-btn-card action-btn-card--sms">
+                        <div class="action-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#F59E0B" d="M4 4h16a2 2 0 012 2v8a2 2 0 01-2 2H8l-4 4V6a2 2 0 012-2zm2 3v2h12V7H6zm0 4v2h8v-2H6z"/>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <p class="action-title">{% if lang == 'ar' %}أرسل رسالة{% elif lang == 'fr' %}Envoyer un SMS{% else %}Send Message{% endif %}</p>
+                            <p class="action-description">
+                                {% if lang == 'ar' %}أرسل التفاصيل أو صورة موضع العثور حتى يتمكن المالك من مساعدتك بشكل أسرع.{% elif lang == 'fr' %}Envoyez les coordonnées du lieu ou des photos pour aider le propriétaire à chercher plus efficacement.{% else %}Share location coordinates, photos, and details to help the owner search effectively.{% endif %}
+                            </p>
+                        </div>
+                    </a>
+                    <a href="https://wa.me/{{ primary_phone|replace('+', '')|replace(' ', '') }}" target="_blank" class="action-btn-card action-btn-card--whatsapp">
+                        <div class="action-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#25D366" d="M12.04 2a9.96 9.96 0 00-8.87 14.82L2 22l5.3-1.4A9.96 9.96 0 1012.04 2zm0 17.96A8 8 0 017.2 18l-.46-.27-3.14.83.84-3.05-.29-.47A8 8 0 1112.04 19.96zm4.4-6.24c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-1.42-.7-2.35-1.25-3.1-2.83-.23-.4.23-.38.66-.73.17-.17.26-.3.39-.5.13-.2.08-.37-.04-.52-.12-.15-.54-1.3-.74-1.78-.2-.48-.4-.42-.54-.43h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2.01s.86 2.32 1 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.16 1.52.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <p class="action-title">WhatsApp</p>
+                            <p class="action-description">
+                                {% if lang == 'ar' %}شارك الصور ومعلومات الوقت الفعلي بسرعة ودون الحاجة إلى أي تطبيق إضافي.{% elif lang == 'fr' %}Envoyez des photos et des mises à jour en temps réel pour rapprocher l'animal de sa famille en toute sécurité.{% else %}Send real-time photos and updates with multimedia support to reunite faster.{% endif %}
+                            </p>
+                        </div>
+                    </a>
+                {% endif %}
+                {% if pet_text.home_address != '—' %}
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ pet_text.home_address|urlencode }}" target="_blank" class="action-btn-card action-btn-card--maps">
+                        <div class="action-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#3B82F6" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <p class="action-title">{% if lang == 'ar' %}عرض موقع المنزل{% elif lang == 'fr' %}Voir sur la Carte{% else %}View Home Location{% endif %}</p>
+                            <p class="action-description">
+                                {% if lang == 'ar' %}شاهد مكان المالك لمساعدته على الوصول إليك والوصول إلى الحيوان بسرعة.{% elif lang == 'fr' %}Consultez l'emplacement du domicile du propriétaire pour aider l'animal à retrouver son chemin.{% else %}See where the owner lives so the pet can find its way home.{% endif %}
+                            </p>
+                        </div>
+                    </a>
+                {% endif %}
+                {% if pet.emergency_vet_phone %}
+                    <a href="tel:{{ pet.emergency_vet_phone }}" class="action-btn-card action-btn-card--vet">
+                        <div class="action-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#EC4899" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.87L12 17.77l-6.18 3.24L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                <path fill="#ffffff" d="M13 8h-2v3H8v2h3v3h2v-3h3v-2h-3z"/>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <p class="action-title">{% if lang == 'ar' %}طبيب بيطري طارئ{% elif lang == 'fr' %}Urgence Vétérinaire{% else %}Emergency Vet{% endif %}</p>
+                            <p class="action-description">
+                                {% if lang == 'ar' %}اتصل فورًا إذا كان الحيوان مصابًا أو يحتاج عناية طبية عاجلة.{% elif lang == 'fr' %}Appelez immédiatement si l'animal est blessé ou a besoin de soins d'urgence.{% else %}Call immediately if the pet is injured or needs urgent medical care.{% endif %}
+                            </p>
+                        </div>
+                    </a>
+                {% endif %}
+                {% if pet.family_alert_link %}
+                    <a href="{{ pet.family_alert_link }}" target="_blank" class="action-btn-card action-btn-card--alert">
+                        <div class="action-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#F97316" d="M16 3a4 4 0 11-4 4 4 4 0 014-4zm-8 4a4 4 0 11-4 4 4 4 0 014-4zm10 9c-1.6 0-4.8 0-6 1.5V20h12v-2.5c0-1.5-4.4-1.5-6-1.5zM8 16c-1.8 0-5 1-5 2.5V20h10v-1.5C13 17 9.8 16 8 16z"/>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <p class="action-title">{% if lang == 'ar' %}تنبيه العائلة{% elif lang == 'fr' %}Alerter la Famille{% else %}Alert Family{% endif %}</p>
+                            <p class="action-description">
+                                {% if lang == 'ar' %}انضم إلى مجموعة العائلة وشارك أن الحيوان تم العثور عليه.{% elif lang == 'fr' %}Rejoignez le groupe familial et alertez tous les membres que l'animal a été retrouvé.{% else %}Join the family group and notify everyone that the pet has been found.{% endif %}
+                            </p>
+                        </div>
+                    </a>
+                {% endif %}
+                <button type="button" id="share-location-btn" class="action-btn-card action-btn-card--share w-100">
+                    <div class="action-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#06B6D4" d="M12 2l3 3h-2v6h-2V5H9l3-3zm-3 8h6v2H9v-2zm-1 4h8v2H8v-2z"/>
+                        </svg>
+                    </div>
+                    <div class="action-content">
+                        <p class="action-title">{% if lang == 'ar' %}شارك موقعك{% elif lang == 'fr' %}Partager la Position{% else %}Share Your Location{% endif %}</p>
+                        <p class="action-description">
+                            {% if lang == 'ar' %}شارك موقعك بدقة حتى يتمكن المالك من الوصول إليك فورًا واستلام الحيوان.{% elif lang == 'fr' %}Partagez votre localisation exacte pour que le propriétaire puisse vous trouver et récupérer son animal immédiatement.{% else %}Send your exact location so the owner can find you immediately and pick up their pet.{% endif %}
+                        </p>
+                    </div>
+                </button>
+                <p id="share-location-status" class="mt-2 mb-0 text-muted-small" role="status"></p>
+                <a href="{{ url_for('who_we_are') }}" class="action-btn-card action-btn-card--about">
+                    <div class="action-icon">ℹ️</div>
+                    <div class="action-content">
+                        <p class="action-title">{% if lang == 'ar' %}من نحن{% elif lang == 'fr' %}Qui sommes-nous{% else %}Who we are{% endif %}</p>
+                        <p class="action-description">
+                            {% if lang == 'ar' %}اطلع على شرح Pet ID وكيف يساعد المالك والمكتشف على إعادة الحيوان بأمان وسرعة.{% elif lang == 'fr' %}Découvrez comment Pet ID aide les propriétaires et les personnes qui retrouvent un animal à le ramener plus rapidement et en toute sécurité.{% else %}Learn how Pet ID helps owners and finders reunite pets safely and quickly.{% endif %}
+                        </p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const shareButton = document.getElementById('share-location-btn');
+            const shareStatus = document.getElementById('share-location-status');
+
+            if (!shareButton || !shareStatus) {
+                return;
+            }
+
+            shareButton.addEventListener('click', function () {
+                if (!navigator.geolocation) {
+                    shareStatus.textContent = 'This device does not support browser location sharing.';
+                    return;
+                }
+
+                shareStatus.textContent = 'Requesting your current location...';
+                shareButton.disabled = true;
+                navigator.geolocation.getCurrentPosition(async function (position) {
+                    try {
+                        const response = await fetch('{{ url_for("share_pet_location", unique_id=pet.unique_id) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                latitude: position.coords.latitude,
+                                longitude: position.coords.longitude,
+                                accuracy: position.coords.accuracy
+                            })
+                        });
+                        const payload = await response.json();
+                        shareStatus.textContent = payload.message || 'Location shared successfully.';
+                    } catch (error) {
+                        shareStatus.textContent = 'We could not share the location right now. Please try again.';
+                    } finally {
+                        shareButton.disabled = false;
+                    }
+                }, function () {
+                    shareStatus.textContent = 'Location access was denied. You can still contact the owner manually.';
+                    shareButton.disabled = false;
+                }, {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                });
+            });
+        });
+    </script>
+</body>
+</html>

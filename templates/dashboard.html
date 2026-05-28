@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header mb-4">
+    <div>
+        <h1>Pet Dashboard</h1>
+        <p class="text-muted-small">Manage your pet pages, download QR codes, and keep your animals safe with beautiful mobile-friendly pages.</p>
+        <p class="text-muted-small mb-0">Showing {{ showing_from }}-{{ showing_to }} of {{ total_pets }} profiles.</p>
+    </div>
+    <div class="dashboard-actions">
+        <a href="{{ url_for('export_pets_csv') }}" class="btn btn-outline-primary btn-sm">Export CSV</a>
+        <form action="{{ url_for('create_backup') }}" method="post" class="d-inline">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Download Backup</button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label">Search by name, owner, city, email, or ID</label>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Type dog or owner name">
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label">City</label>
+                <input type="text" name="city" value="{{ city_query }}" class="form-control" placeholder="Filter by city">
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label">Status</label>
+                <select name="lost" class="form-select">
+                    <option value="all" {% if lost_filter == 'all' %}selected{% endif %}>All profiles</option>
+                    <option value="lost" {% if lost_filter == 'lost' %}selected{% endif %}>Lost only</option>
+                    <option value="found" {% if lost_filter == 'found' %}selected{% endif %}>Found / not lost</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label">Pet image</label>
+                <select name="image" class="form-select">
+                    <option value="all" {% if image_filter == 'all' %}selected{% endif %}>All</option>
+                    <option value="yes" {% if image_filter == 'yes' %}selected{% endif %}>Has image</option>
+                    <option value="no" {% if image_filter == 'no' %}selected{% endif %}>No image</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label">Email</label>
+                <select name="email" class="form-select">
+                    <option value="all" {% if email_filter == 'all' %}selected{% endif %}>All</option>
+                    <option value="yes" {% if email_filter == 'yes' %}selected{% endif %}>Has email</option>
+                    <option value="no" {% if email_filter == 'no' %}selected{% endif %}>No email</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label">Per page</label>
+                <select name="per_page" class="form-select">
+                    {% for option in per_page_options %}
+                    <option value="{{ option }}" {% if current_per_page == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+            <div class="col-12 col-md-2">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary w-100">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card dashboard-tool-card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-5">
+                <h2 class="tool-card-title">Bulk import pets</h2>
+                <p class="text-muted-small mb-0">Upload CSV or Excel files with columns like pet_name, owner1_name, owner1_phone, owner1_email, city, lost, and unique_id.</p>
+            </div>
+            <div class="col-12 col-lg-7">
+                <form action="{{ url_for('import_pets') }}" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="col-12 col-md">
+                        <label class="form-label">CSV / Excel file</label>
+                        <input type="file" name="import_file" class="form-control" accept=".csv,.xlsx,.xlsm" required>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-primary w-100">Import</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row gy-4">
+    {% for pet in pets %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card pet-card">
+            {% if pet.pet_image %}
+            <img src="{{ url_for('static', filename='uploads/pets/' + pet.pet_image) }}" alt="{{ pet.pet_name }}" class="card-img-top" loading="lazy" decoding="async">
+            {% else %}
+            <div class="card-image-placeholder">
+                <span>🐶🐱</span>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <div class="card-title-row">
+                    <div>
+                        <h5 class="card-title">{{ pet.pet_name or 'Unnamed Pet' }}</h5>
+                        <p class="text-muted-small mb-1">{{ pet.owner1_name or 'Unknown Owner' }}</p>
+                        <p class="card-tag">ID: {{ pet.unique_id }}</p>
+                    </div>
+                    <span class="pet-badge">Pet ID</span>
+                </div>
+
+                <div class="qr-row">
+                    <img src="{{ url_for('static', filename='qrcodes/' + pet.unique_id + '.png') }}" alt="QR code for {{ pet.pet_name }}" class="qr-preview" loading="lazy" decoding="async" width="88" height="88">
+                    <div class="qr-details">
+                        <p class="text-muted-small mb-2">Scan this code on mobile or desktop.</p>
+                        <a href="{{ url_for('static', filename='qrcodes/' + pet.unique_id + '.png') }}" download="{{ pet.unique_id }}.png" class="btn btn-outline-secondary btn-sm">Download QR</a>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap mt-3">
+                    <a href="{{ url_for('public_pet', unique_id=pet.unique_id) }}" target="_blank" class="btn btn-secondary btn-sm">Open Page</a>
+                    <a href="{{ url_for('pet_tracking', pet_id=pet.id) }}" class="btn btn-outline-primary btn-sm">Tracking</a>
+                    <a href="{{ url_for('edit_pet', pet_id=pet.id) }}" class="btn btn-primary btn-sm">Edit</a>
+                    <form action="{{ url_for('delete_pet', pet_id=pet.id) }}" method="post" class="d-inline">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this pet?');">Delete</button>
+                    </form>
+                </div>
+
+                <p class="mt-3 text-muted-small">Link: <a href="{{ url_for('public_pet', unique_id=pet.unique_id) }}" target="_blank">/pet/{{ pet.unique_id }}</a></p>
+                <p class="mt-2 mb-0 text-muted-small">Notifications: {{ pet.owner1_email or 'No email configured' }}</p>
+                {% if pet.lost %}
+                    <p class="mt-2 mb-0 text-danger fw-semibold">Status: Lost</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">No pets matched your current filters. Adjust the search criteria or reset the filters to see more profiles.</div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if pagination.pages > 1 %}
+<nav aria-label="Dashboard pagination" class="mt-4">
+    <ul class="pagination flex-wrap gap-2">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('dashboard', page=pagination.prev_num, per_page=current_per_page, q=search_query, city=city_query, lost=lost_filter, image=image_filter, email=email_filter) if pagination.has_prev else '#' }}">Previous</a>
+        </li>
+        {% for page_num in pagination.iter_pages(left_edge=1, left_current=1, right_current=2, right_edge=1) %}
+            {% if page_num %}
+            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('dashboard', page=page_num, per_page=current_per_page, q=search_query, city=city_query, lost=lost_filter, image=image_filter, email=email_filter) }}">{{ page_num }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('dashboard', page=pagination.next_num, per_page=current_per_page, q=search_query, city=city_query, lost=lost_filter, image=image_filter, email=email_filter) if pagination.has_next else '#' }}">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

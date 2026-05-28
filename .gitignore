@@ -1,0 +1,14 @@
+__pycache__/
+database.db
+instance/
+static/uploads/
+static/qrcodes/
+*.pyc
+.env
+cloudflared.exe
+config.yml
+cloudflare-setup.ps1
+start-website.ps1
+backups/
+logs/
+*.log

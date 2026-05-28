@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="public-banner">
+    <div>
+        <h1>{% if lang == 'ar' %}معرض الصور{% elif lang == 'fr' %}Galerie de photos{% else %}Photo Gallery{% endif %}</h1>
+        <p>{% if lang == 'ar' %}هذه الصفحة مخصصة لعرض صور الحيوان وصور المالك فقط دون أي أدوات إدارية.{% elif lang == 'fr' %}Cette page est dédiée à l’affichage des photos de l’animal et du propriétaire, sans aucune fonctionnalité d’administration.{% else %}This page is for viewing the pet and owner photos only, without any admin tools or dashboard access.{% endif %}</p>
+        <div class="contact-buttons">
+            <a href="{{ url_for('public_pet', unique_id=pet.unique_id, lang=lang) }}" class="btn btn-primary">{% if lang == 'ar' %}العودة إلى الصفحة الرئيسية{% elif lang == 'fr' %}Retour à la page{% else %}Back to Pet Page{% endif %}</a>
+        </div>
+    </div>
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Pet ID Logo" class="about-logo">
+</div>
+
+<div class="public-container">
+    <div class="gallery-section">
+        <h3>{% if lang == 'ar' %}صور الحيوان{% elif lang == 'fr' %}Photos de l’animal{% else %}Pet Photos{% endif %}</h3>
+        {% if pet_photos %}
+            <div class="photo-gallery">
+                {% for photo in pet_photos %}
+                    <div class="gallery-card">
+                        <a href="{{ url_for('static', filename='uploads/pets/' + photo.filename) }}" target="_blank" rel="noopener noreferrer" aria-label="Open pet photo full size">
+                            <img src="{{ url_for('static', filename='uploads/pets/' + photo.filename) }}" alt="Pet photo" class="gallery-thumb" loading="lazy">
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="info-box mt-3">{% if lang == 'ar' %}لا توجد صور للحيوانات بعد.{% elif lang == 'fr' %}Aucune photo d’animal disponible pour le moment.{% else %}No pet photos uploaded yet.{% endif %}</div>
+        {% endif %}
+    </div>
+
+    <div class="gallery-section mt-5">
+        <h3>{% if lang == 'ar' %}صور المالك{% elif lang == 'fr' %}Photos du propriétaire{% else %}Owner Photos{% endif %}</h3>
+        {% if owner_photos %}
+            <div class="photo-gallery">
+                {% for photo in owner_photos %}
+                    <div class="gallery-card">
+                        <a href="{{ url_for('static', filename='uploads/owners/' + photo.filename) }}" target="_blank" rel="noopener noreferrer" aria-label="Open owner photo full size">
+                            <img src="{{ url_for('static', filename='uploads/owners/' + photo.filename) }}" alt="Owner photo" class="gallery-thumb" loading="lazy">
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="info-box mt-3">{% if lang == 'ar' %}لا توجد صور للمالك بعد.{% elif lang == 'fr' %}Aucune photo du propriétaire disponible pour le moment.{% else %}No owner photos uploaded yet.{% endif %}</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

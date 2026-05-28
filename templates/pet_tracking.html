@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header mb-4">
+    <div>
+        <h1>Recovery tracking for {{ pet.pet_name or 'Pet' }}</h1>
+        <p class="text-muted-small">Monitor scan activity, view the most recent shared location, and keep recovery updates organized.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">Back to dashboard</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card pet-card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Pet summary</h5>
+                <p class="mb-2"><strong>ID:</strong> {{ pet.unique_id }}</p>
+                <p class="mb-2"><strong>Status:</strong> {{ 'Lost' if pet.lost else 'At home / safe' }}</p>
+                <p class="mb-2"><strong>Owner email alerts:</strong> {{ pet.owner1_email or 'Not configured' }}</p>
+                <p class="mb-2"><strong>Secondary email:</strong> {{ pet.owner2_email or 'Not configured' }}</p>
+                <p class="mb-2"><strong>BLE:</strong> {{ pet.ble_status or 'Not configured' }}</p>
+                <p class="mb-2"><strong>Beacon ID:</strong> {{ pet.ble_beacon_id or '—' }}</p>
+                <p class="mb-0"><strong>Scan count:</strong> {{ events|length }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card pet-card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Latest recovery signal</h5>
+                {% if latest_event and latest_event.latitude is not none and latest_event.longitude is not none %}
+                    <p class="mb-2"><strong>Event type:</strong> {{ latest_event.event_type }}</p>
+                    <p class="mb-2"><strong>Location:</strong> {{ latest_event.latitude }}, {{ latest_event.longitude }}</p>
+                    <p class="mb-2"><strong>Accuracy:</strong> {{ latest_event.accuracy }} meters</p>
+                    <p class="mb-2"><strong>Posted at:</strong> {{ latest_event.scanned_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    <a href="https://www.google.com/maps?q={{ latest_event.latitude }},{{ latest_event.longitude }}" target="_blank" class="btn btn-primary">Open on Maps</a>
+                {% else %}
+                    <div class="alert alert-info mb-0">No exact GPS location has been shared yet. Share a location from the public pet page when the finder is on-site.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card pet-card mt-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Scan timeline</h5>
+        {% if events %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Event</th>
+                            <th>Source</th>
+                            <th>Location</th>
+                            <th>Notification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td>{{ event.scanned_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td>{{ event.event_type }}</td>
+                            <td>{{ event.source or 'unknown' }}</td>
+                            <td>
+                                {% if event.latitude is not none and event.longitude is not none %}
+                                    <a href="https://www.google.com/maps?q={{ event.latitude }},{{ event.longitude }}" target="_blank">Map link</a>
+                                {% else %}
+                                    {{ event.city or 'Approximate only' }}
+                                {% endif %}
+                            </td>
+                            <td>{{ event.notification_status or 'pending' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-light mb-0">No recovery events have been logged for this pet yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

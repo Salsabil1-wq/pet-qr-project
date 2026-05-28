@@ -1,0 +1,12 @@
+<div class="sidebar">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo" onerror="this.style.display='none'">
+    <h2>Pet ID</h2>
+    <p class="sidebar-subtitle">Pet QR Reunite</p>
+    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('add_pet') }}" class="{% if request.endpoint == 'add_pet' %}active{% endif %}">Add Pet</a>
+    <a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">Main Page</a>
+    <form action="{{ url_for('logout') }}" method="post" class="sidebar-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="sidebar-link-button">Logout</button>
+    </form>
+</div>

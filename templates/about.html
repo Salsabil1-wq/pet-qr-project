@@ -1,0 +1,161 @@
+{% set raw_lang = request.args.get('lang', 'ar').lower() %}
+{% set lang = raw_lang if raw_lang in ['ar', 'en', 'fr'] else 'ar' %}
+{% set is_rtl = lang == 'ar' %}
+
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if lang == 'ar' %}حول Pet ID{% elif lang == 'fr' %}À propos de Pet ID{% else %}About Pet ID{% endif %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="about-banner">
+    <div>
+        <h1>{% if lang == 'ar' %}حول Pet ID{% elif lang == 'fr' %}À propos de Pet ID{% else %}About Pet ID{% endif %}</h1>
+        <p class="lead">
+            {% if lang == 'ar' %}لم شمل الحيوانات المفقودة مع عائلاتها في تونس{% elif lang == 'fr' %}Rapprocher les animaux perdus de leurs familles en Tunisie{% else %}Reuniting lost pets with their families across Tunisia{% endif %}
+        </p>
+    </div>
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Pet ID Logo" class="about-logo">
+</div>
+
+<div class="about-container">
+    <div class="language-switcher mb-4">
+        <a href="{{ url_for('about', lang='ar') }}" class="btn btn-outline-primary btn-sm {% if lang == 'ar' %}active{% endif %}">العربية</a>
+        <a href="{{ url_for('about', lang='en') }}" class="btn btn-outline-primary btn-sm {% if lang == 'en' %}active{% endif %}">English</a>
+        <a href="{{ url_for('about', lang='fr') }}" class="btn btn-outline-primary btn-sm {% if lang == 'fr' %}active{% endif %}">Français</a>
+    </div>
+
+    <div class="about-hero-section">
+        <h2>{% if lang == 'ar' %}المشكلة التي نحلها{% elif lang == 'fr' %}Le problème que nous résolvons{% else %}The Problem We Solve{% endif %}</h2>
+        <p>
+            {% if lang == 'ar' %}كل يوم في تونس، تفقد الحيوانات الأليفة وتبتعد عن عائلاتها. عندما يضيع كلب أو قطة، تضيع ساعات ثمينة في محاولة الوصول إلى المالك. كثير من الحيوانات تصل إلى الملاجئ أو ما هو أسوأ، لأن من يجدها لا يعرف كيف يتصل بالمالك بسرعة. وحتى إذا وجد شخص الحيوان، قد لا يعرف ما يحتاجه أو كيف يتعامل معه بأمان للعودة به إلى أهله.{% elif lang == 'fr' %}Chaque jour en Tunisie, des animaux familiers se perdent. Quand un chien ou un chat s'égare, des heures précieuses sont perdues à essayer d'atteindre le propriétaire. Beaucoup d'animaux finissent dans des refuges, ou pire, parce que la personne qui les trouve n'a aucun moyen rapide d'identifier le propriétaire. Même lorsqu'une personne retrouve l'animal, elle ne sait pas toujours ce dont il a besoin ni comment le gérer en sécurité pour le ramener chez lui.{% else %}Every day in Tunisia, beloved pets go missing. When a dog or cat is lost, precious hours are lost trying to reach the owner. Many animals end up in shelters or worse, because the finder has no way to quickly identify the owner. Even when someone finds a missing pet, they may not know what the animal needs or how to handle it safely to return it home.{% endif %}
+        </p>
+        <p>
+            <strong>
+                {% if lang == 'ar' %}Pet ID يغير هذا.{% elif lang == 'fr' %}Pet ID change cela.{% else %}Pet ID changes this.{% endif %}
+            </strong>
+            {% if lang == 'ar' %}بمسح رمز QR بسيط، يستطيع أي شخص يجد الحيوان الوصول فورًا إلى معلومات التواصل والطوارئ والتعليمات، دون كشف بياناتك الشخصية للعالم.{% elif lang == 'fr' %}Avec un simple scan de code QR, toute personne qui retrouve votre animal peut immédiatement accéder à vos informations de contact, à ses besoins et aux instructions, sans exposer vos données personnelles au monde entier.{% else %}With a simple QR code scan, anyone who finds your pet can instantly access contact details, health notes, and instructions without exposing your personal data to the world.{% endif %}
+        </p>
+    </div>
+
+    <div class="about-grid">
+        <div class="about-card about-card--owner">
+            <div class="card-icon">📋</div>
+            <h3>{% if lang == 'ar' %}لأصحاب الحيوانات{% elif lang == 'fr' %}Pour les propriétaires{% else %}For Pet Owners{% endif %}</h3>
+            <p><strong>{% if lang == 'ar' %}كيف تستخدمه{% elif lang == 'fr' %}Comment vous l'utilisez{% else %}How you use it{% endif %}:</strong></p>
+            <ul class="feature-list">
+                <li>{% if lang == 'ar' %}سجّل حيوانك وأضف اسمه وصورته وسلوكه ومعلوماته الصحية.{% elif lang == 'fr' %}Enregistrez votre animal et ajoutez son nom, sa photo, son comportement et ses informations médicales.{% else %}Register your pet and add their details, photo, behavior, and medical information.{% endif %}</li>
+                <li>{% if lang == 'ar' %}ولّد رمز QR فريد واطبعه أو ضعه على طوق الحيوان.{% elif lang == 'fr' %}Générez un code QR unique et imprimez-le ou attachez-le au collier de votre animal.{% else %}Generate a unique QR code and print or attach it to your pet's collar.{% endif %}</li>
+                <li>{% if lang == 'ar' %}حدّث معلومات الحيوان في أي وقت من لوحة الإدارة الخاصة بك.{% elif lang == 'fr' %}Mettez à jour les informations de votre animal à tout moment depuis votre tableau de bord sécurisé.{% else %}Update pet information anytime from your secure admin dashboard.{% endif %}</li>
+                <li>{% if lang == 'ar' %}أضف أكثر من حيوان وأدِر جميعها من مكان واحد.{% elif lang == 'fr' %}Ajoutez plusieurs animaux et gérez-les tous depuis un seul endroit.{% else %}Add multiple pets and manage them all in one place.{% endif %}</li>
+                <li>{% if lang == 'ar' %}قدّم رابطًا مباشرًا لمجموعة العائلة أو أرقام الطوارئ.{% elif lang == 'fr' %}Fournissez un lien direct pour les groupes familiaux ou les contacts d'urgence.{% else %}Provide a direct link for family chats or emergency contacts.{% endif %}</li>
+            </ul>
+            <p class="card-highlight">{% if lang == 'ar' %}عندما يضيع حيوانك ويجده شخص ما، يمسح رمز QR ويرسل لك رسالة فورًا.{% elif lang == 'fr' %}Quand votre animal est perdu et retrouvé, la personne qui le trouve scanne le QR code et vous contacte instantanément.{% else %}When your pet is lost and found, the finder scans the QR code and reaches you instantly.{% endif %}</p>
+        </div>
+
+        <div class="about-card about-card--finder">
+            <div class="card-icon">🐾</div>
+            <h3>{% if lang == 'ar' %}لمن يجد الحيوان{% elif lang == 'fr' %}Pour les personnes qui retrouvent l'animal{% else %}For Finders{% endif %}</h3>
+            <p><strong>{% if lang == 'ar' %}كيف يعمل لهم{% elif lang == 'fr' %}Comment ils l'utilisent{% else %}How they use it{% endif %}:</strong></p>
+            <ul class="feature-list">
+                <li>{% if lang == 'ar' %}امسح رمز QR باستخدام كاميرا الهاتف أو تطبيق QR.{% elif lang == 'fr' %}Scannez le QR code avec l'appareil photo de votre téléphone ou une application QR.{% else %}Scan the QR code with any smartphone camera or QR app.{% endif %}</li>
+                <li>{% if lang == 'ar' %}شاهد معلومات الحيوان باللغة العربية أو الإنجليزية أو الفرنسية.{% elif lang == 'fr' %}Consultez le profil de l'animal dans votre langue préférée, arabe, anglaise ou française.{% else %}See the pet profile in your preferred language: Arabic, English, or French.{% endif %}</li>
+                <li>{% if lang == 'ar' %}تواصل مباشرة مع المالك بالاتصال أو الرسائل أو واتساب.{% elif lang == 'fr' %}Contactez directement le propriétaire par appel, SMS ou WhatsApp.{% else %}Get the owner's contact information immediately and call, text, or WhatsApp them.{% endif %}</li>
+                <li>{% if lang == 'ar' %}اعرف إذا كان الحيوان يحتاج رعاية طبية أو سلوكًا خاصًا.{% elif lang == 'fr' %}Consultez les alertes médicales ou les besoins spécifiques de l'animal.{% else %}View health alerts and special needs the pet may have.{% endif %}</li>
+                <li>{% if lang == 'ar' %}شارك موقعك مع المالك لمساعدته على الوصول إليك بسرعة.{% elif lang == 'fr' %}Partagez votre position avec le propriétaire pour faciliter la récupération.{% else %}Share your location with the owner to help them find you quickly.{% endif %}</li>
+            </ul>
+            <p class="card-highlight">{% if lang == 'ar' %}لا تسجيل ولا كلمة مرور، فقط اسحب وافحص وساعد.{% elif lang == 'fr' %}Aucune inscription, aucun mot de passe : scannez, lisez et aidez.{% else %}No sign-up, no passwords—just scan, see, and help. It takes just a few seconds.{% endif %}</p>
+        </div>
+
+        <div class="about-card about-card--why">
+            <div class="card-icon">❤️</div>
+            <h3>{% if lang == 'ar' %}لماذا يهم هذا في تونس{% elif lang == 'fr' %}Pourquoi cela compte en Tunisie{% else %}Why Pet ID Matters in Tunisia{% endif %}</h3>
+            <p>{% if lang == 'ar' %}يمثل الحيوانات الأليفة في تونس تحديات خاصة:{% elif lang == 'fr' %}Le secteur des animaux domestiques en Tunisie fait face à des défis uniques :{% else %}Tunisia's growing pet ownership community faces unique challenges:{% endif %}</p>
+            <ul class="feature-list">
+                <li><strong>{% if lang == 'ar' %}بنية تحتية ضعيفة للتتبع{% elif lang == 'fr' %}Infrastructure de suivi limitée{% else %}Limited pet tracking infrastructure{% endif %}:</strong> {% if lang == 'ar' %}كثير من الحيوانات لا تملك رقاقات أو علامات تعريف يمكن للمجدّد استخدامها.{% elif lang == 'fr' %}La plupart des animaux n'ont pas de micropuce ou d'étiquette identifiable utilisable par les personnes qui les retrouvent.{% else %}Most pets do not have a microchip or ID tag that a finder can use.{% endif %}</li>
+                <li><strong>{% if lang == 'ar' %}تعدد اللغات{% elif lang == 'fr' %}Diversité linguistique{% else %}Language diversity{% endif %}:</strong> {% if lang == 'ar' %}يدعم Pet ID العربية والإنجليزية والفرنسية حتى يتمكن أي شخص من المساعدة.{% elif lang == 'fr' %}Pet ID prend en charge l'arabe, l'anglais et le français pour que chacun puisse aider.{% else %}Pet ID supports Arabic, English, and French so finders from any background can help.{% endif %}</li>
+                <li><strong>{% if lang == 'ar' %}إعادة توحيد أسرع{% elif lang == 'fr' %}Rapprochement rapide{% else %}Fast reunification{% endif %}:</strong> {% if lang == 'ar' %}الاتصال المباشر يعني عودة الحيوان خلال ساعات.{% elif lang == 'fr' %}Le contact direct permet de ramener l'animal à la maison en quelques heures.{% else %}Direct contact means pets can come home within hours, not days.{% endif %}</li>
+                <li><strong>{% if lang == 'ar' %}الخصوصية{% elif lang == 'fr' %}Respect de la vie privée{% else %}Privacy protection{% endif %}:</strong> {% if lang == 'ar' %}يتحكم المالك في ما إذا كان يُشارك عنوانه أو صورًا خاصة.{% elif lang == 'fr' %}Les propriétaires contrôlent ce qui est partagé, sans exposer leur adresse privée.{% else %}Owners control what information is shared, without exposing their private address.{% endif %}</li>
+            </ul>
+        </div>
+
+        <div class="about-card about-card--how">
+            <div class="card-icon">🔄</div>
+            <h3>{% if lang == 'ar' %}كيف تعمل الصفحة{% elif lang == 'fr' %}Comment la page fonctionne{% else %}How This Page Works{% endif %}</h3>
+            <div class="workflow-steps">
+                <div class="step"><span class="step-number">1</span><p><strong>{% if lang == 'ar' %}المالك يسجّل الحيوان{% elif lang == 'fr' %}Le propriétaire enregistre l'animal{% else %}Owner registers the pet{% endif %}:</strong> {% if lang == 'ar' %}يدخل إلى لوحة الإدارة ويضيف الاسم والصور والمعلومات المهمة.{% elif lang == 'fr' %}Il se connecte au tableau de bord, ajoute les informations de l'animal et génère le QR code.{% else %}They log in, add the pet details, upload photos, and generate a QR code.{% endif %}</p></div>
+                <div class="step"><span class="step-number">2</span><p><strong>{% if lang == 'ar' %}يطبّع الرمز{% elif lang == 'fr' %}Imprimez le QR code{% else %}Print and attach{% endif %}:</strong> {% if lang == 'ar' %}يمكن طباعته ووضعه على طوق الحيوان أو بطاقة التعريف.{% elif lang == 'fr' %}Le QR code est imprimé et fixé au collier ou à la fiche d'identification de l'animal.{% else %}The QR code is printed and attached to the pet's collar or ID tag.{% endif %}</p></div>
+                <div class="step"><span class="step-number">3</span><p><strong>{% if lang == 'ar' %}الحيوان يضيع{% elif lang == 'fr' %}L'animal se perd{% else %}The pet goes missing{% endif %}:</strong> {% if lang == 'ar' %}عندما يجد شخص الحيوان، ينظر إلى الطوق أو البطاقة ويجد رمز QR.{% elif lang == 'fr' %}Quand une personne retrouve l'animal, elle repère le QR code sur son collier ou sur sa fiche.{% else %}When someone finds the pet, they notice the QR code on the collar or tag.{% endif %}</p></div>
+                <div class="step"><span class="step-number">4</span><p><strong>{% if lang == 'ar' %}يمسح الرمز{% elif lang == 'fr' %}Ils scannent le QR code{% else %}They scan the code{% endif %}:</strong> {% if lang == 'ar' %}يفتح الهاتف الكاميرا أو تطبيق QR ويصل مباشرة إلى صفحة معلومات الحيوان.{% elif lang == 'fr' %}Ils ouvrent la caméra du téléphone ou une application QR et accèdent à la page de l'animal.{% else %}They open their phone camera or QR app and are taken to the pet's public page.{% endif %}</p></div>
+                <div class="step"><span class="step-number">5</span><p><strong>{% if lang == 'ar' %}يتم الاتصال وإعادة الحيوان{% elif lang == 'fr' %}Contact et réunion{% else %}Contact and reunite{% endif %}:</strong> {% if lang == 'ar' %}يستخدم Finder الأزرار المتاحة للاتصال أو إرسال الرسائل أو مشاركة الموقع وإعادة الحيوان إلى منزله.{% elif lang == 'fr' %}Le trouvant utilise les boutons de contact, SMS ou partage de position pour ramener l'animal chez lui.{% else %}The finder uses the available actions to contact the owner, share location, and bring the pet home safely.{% endif %}</p></div>
+            </div>
+        </div>
+
+        <div class="about-card about-card--features">
+            <div class="card-icon">⭐</div>
+            <h3>{% if lang == 'ar' %}الميزات الرئيسية{% elif lang == 'fr' %}Fonctionnalités principales{% else %}Key Features{% endif %}</h3>
+            <ul class="feature-list">
+                <li>✅ <strong>{% if lang == 'ar' %}دعم ثلاث لغات{% elif lang == 'fr' %}Support multilingue{% else %}Trilingual support{% endif %}:</strong> {% if lang == 'ar' %}العربية والإنجليزية والفرنسية.{% elif lang == 'fr' %}Arabe, anglais et français.{% else %}Arabic, English, and French.{% endif %}</li>
+                <li>✅ <strong>{% if lang == 'ar' %}رموز QR سريعة{% elif lang == 'fr' %}QR code instantané{% else %}Instant QR generation{% endif %}:</strong> {% if lang == 'ar' %}إنشاء الرمز في ثوانٍ.{% elif lang == 'fr' %}Générez le QR code en quelques secondes.{% else %}Create the code in seconds.{% endif %}</li>
+                <li>✅ <strong>{% if lang == 'ar' %}معلومات صحية وسلوكية{% elif lang == 'fr' %}Informations médicales et comportementales{% else %}Health and behavior info{% endif %}:</strong> {% if lang == 'ar' %}معلومات تساعد في التعامل مع الحيوان بشكل صحيح.{% elif lang == 'fr' %}Aidez les personnes qui retrouvent l'animal à mieux le gérer.{% else %}Help finders understand your pet's needs and temperament.{% endif %}</li>
+                <li>✅ <strong>{% if lang == 'ar' %}أزرار مساعدة عملية{% elif lang == 'fr' %}Boutons d'aide pratiques{% else %}Helpful action buttons{% endif %}:</strong> {% if lang == 'ar' %}اتصال ورسائل وموقع وبيت صحي.{% elif lang == 'fr' %}Appel, SMS, partage de position et contact vétérinaire.{% else %}Call, text, share location, and get vet help.{% endif %}</li>
+                <li>✅ <strong>{% if lang == 'ar' %}حماية الخصوصية{% elif lang == 'fr' %}Protection de la vie privée{% else %}Privacy first{% endif %}:</strong> {% if lang == 'ar' %}لا يتم عرض عنوانك الكامل للعامة.{% elif lang == 'fr' %}Votre adresse complète n'est pas affichée publiquement.{% else %}Only the necessary contact details are visible to the public.{% endif %}</li>
+            </ul>
+        </div>
+
+        <div class="about-card about-card--impact">
+            <div class="card-icon">🌍</div>
+            <h3>{% if lang == 'ar' %}الأثر{% elif lang == 'fr' %}L'impact{% else %}The Impact{% endif %}</h3>
+            <p><strong>{% if lang == 'ar' %}لأصحاب الحيوانات{% elif lang == 'fr' %}Pour les propriétaires{% else %}For Pet Owners{% endif %}:</strong></p>
+            <ul class="feature-list">
+                <li>{% if lang == 'ar' %}طمأنينة أكبر بأن عليه ميزة تعريف عند ضياعه.{% elif lang == 'fr' %}Une tranquillité d'esprit en sachant que votre animal peut être identifié s'il se perd.{% else %}Peace of mind knowing your pet can be identified if lost.{% endif %}</li>
+                <li>{% if lang == 'ar' %}زيادة فرص العودة إلى المنزل بسرعة.{% elif lang == 'fr' %}Une chance bien plus grande de retrouver l'animal rapidement.{% else %}A much higher chance of reunion in a short time.{% endif %}</li>
+                <li>{% if lang == 'ar' %}تحكم أكبر في ما يتم عرضه للجمهور.{% elif lang == 'fr' %}Un contrôle total sur ce qui est partagé publiquement.{% else %}Full control over what information is shared publicly.{% endif %}</li>
+            </ul>
+            <p class="mt-3"><strong>{% if lang == 'ar' %}للمتطوعين والمجتمع{% elif lang == 'fr' %}Pour les personnes qui aident{% else %}For Finders and good samaritans{% endif %}:</strong></p>
+            <ul class="feature-list">
+                <li>{% if lang == 'ar' %}إرشادات واضحة تساعدهم على المساعدة بسرعة.{% elif lang == 'fr' %}Des instructions claires pour aider rapidement et en toute sécurité.{% else %}Clear guidance to help quickly and safely.{% endif %}</li>
+                <li>{% if lang == 'ar' %}وسائل اتصال متعددة وسهلة.{% elif lang == 'fr' %}Plusieurs moyens de contact pour plus de confort.{% else %}Multiple contact methods for convenience.{% endif %}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+.about-container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+.about-banner { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 30px 24px 10px; }
+.about-banner h1 { font-size: 2.2rem; font-weight: 800; color: #102a43; }
+.about-banner .lead { color: #475569; }
+.about-logo { max-width: 140px; }
+.about-hero-section { background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(16, 185, 129, 0.1)); border-radius: 24px; padding: 40px; margin-bottom: 40px; border-left: 4px solid #3b82f6; }
+.about-hero-section h2 { font-size: 2rem; margin-bottom: 20px; color: #102a43; font-weight: 700; }
+.about-hero-section p { font-size: 1.05rem; line-height: 1.8; color: #475569; margin-bottom: 15px; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 30px; margin-bottom: 50px; }
+.about-card { background: white; border-radius: 20px; padding: 35px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border-top: 4px solid #3b82f6; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.about-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12); }
+.about-card--owner { border-top-color: #3b82f6; }
+.about-card--finder { border-top-color: #10b981; }
+.about-card--why { border-top-color: #f59e0b; }
+.about-card--how { border-top-color: #8b5cf6; }
+.about-card--features { border-top-color: #ec4899; }
+.about-card--impact { border-top-color: #06b6d4; }
+.card-icon { font-size: 3rem; margin-bottom: 15px; }
+.about-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: #102a43; font-weight: 700; }
+.about-card p { color: #475569; line-height: 1.7; margin-bottom: 15px; }
+.feature-list { list-style: none; padding: 0; margin: 20px 0; }
+.feature-list li { padding: 10px 0; color: #475569; line-height: 1.6; }
+.card-highlight { background: #f0f9ff; border-left: 3px solid #3b82f6; padding: 15px; border-radius: 8px; margin-top: 20px; font-style: italic; color: #1e40af; }
+.workflow-steps { display: grid; gap: 20px; margin-top: 25px; }
+.step { display: flex; gap: 20px; align-items: flex-start; }
+.step-number { display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; background: #3b82f6; color: white; border-radius: 50%; font-weight: bold; font-size: 1.2rem; flex-shrink: 0; }
+.step p { margin: 0; padding-top: 5px; }
+.language-switcher { display: flex; gap: 10px; flex-wrap: wrap; }
+.language-switcher .btn.active { background: #0d6efd; color: white; }
+@media (max-width: 768px) { .about-banner { flex-direction: column; align-items: flex-start; } .about-grid { grid-template-columns: 1fr; } .about-hero-section { padding: 25px; } .about-card { padding: 25px; } }
+</style>
+</body>
+</html>
