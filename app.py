@@ -449,6 +449,10 @@ class ScanEvent(db.Model):
     pet = db.relationship('Pet', backref=db.backref('scan_events', cascade='all, delete-orphan'))
 
 
+from vet_system import vet_bp
+app.register_blueprint(vet_bp)
+
+
 PET_IMPORT_FIELDS = (
     'unique_id',
     'lost',
@@ -532,7 +536,7 @@ def load_user(user_id):
 
 @app.context_processor
 def inject_template_helpers():
-    return {'csrf_token': generate_csrf_token}
+    return {'csrf_token': generate_csrf_token, 'getattr': getattr}
 
 
 def get_login_attempt_key():

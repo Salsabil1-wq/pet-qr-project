@@ -8,3 +8,5 @@ openpyxl
 psycopg[binary]
 python-dotenv
 gunicorn
+fpdf2
+python-docx

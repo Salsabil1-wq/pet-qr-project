@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vet Records - {{ pet.pet_name or 'Pet' }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container py-4">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('vet.owner_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Vet Records: {{ pet.pet_name or pet.unique_id }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h2 class="mb-1">Veterinary Records</h2>
+                <p class="text-muted mb-0">{{ pet.pet_name or 'Pet' }} ({{ pet.unique_id }})</p>
+            </div>
+            <a href="{{ url_for('vet.vet_record_add', unique_id=pet.unique_id) }}" class="btn btn-primary">+ New Record</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if records %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Species</th>
+                            <th>Chief Complaint</th>
+                            <th>Diagnosis</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in records %}
+                        <tr>
+                            <td>{{ r.visit_date or 'N/A' }}</td>
+                            <td>{{ r.species or '—' }}</td>
+                            <td>{{ vet_json(r.chief_complaint, 'en')[:60] or '—' }}</td>
+                            <td>{{ vet_json(r.diagnosis, 'en')[:60] or '—' }}</td>
+                            <td>
+                                <a href="{{ url_for('vet.vet_record_view', record_id=r.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                <a href="{{ url_for('vet.vet_record_edit', record_id=r.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <h5 class="text-muted">No veterinary records yet</h5>
+                    <p class="text-muted-small">Add the first veterinary record for {{ pet.pet_name or 'this pet' }}.</p>
+                    <a href="{{ url_for('vet.vet_record_add', unique_id=pet.unique_id) }}" class="btn btn-primary mt-2">Add Record</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    <footer class="page-footer"><div class="footer-inner">&copy; 2026 Pet ID. All rights reserved.</div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

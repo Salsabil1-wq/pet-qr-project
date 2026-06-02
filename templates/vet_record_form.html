@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if record %}Edit{% else %}Add{% endif %} Vet Record - {{ pet.pet_name or 'Pet' }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .lang-nav { display: flex; gap: 4px; margin-bottom: 16px; }
+        .lang-nav button { border: none; padding: 8px 20px; border-radius: 8px 8px 0 0; font-weight: 600; background: #e2e8f0; color: #64748b; cursor: pointer; }
+        .lang-nav button.active { background: #146c94; color: white; }
+        .lang-panel { display: none; }
+        .lang-panel.active { display: block; }
+        .section-card { background: #f8fafc; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .section-card h4 { color: #146c94; font-weight: 700; margin-bottom: 16px; font-size: 1.05rem; }
+        .accordion-button:not(.collapsed) { background: #e8f4f8; color: #146c94; font-weight: 600; }
+        .accordion-button:focus { box-shadow: none; border-color: #146c94; }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('vet.owner_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('vet.vet_record_list', unique_id=pet.unique_id) }}">{{ pet.pet_name or 'Pet' }} Records</a></li>
+                <li class="breadcrumb-item active">{% if record %}Edit{% else %}Add{% endif %} Record</li>
+            </ol>
+        </nav>
+
+        <h2 class="mb-1">{% if record %}Edit{% else %}Add{% endif %} Veterinary Record</h2>
+        <p class="text-muted mb-4">{{ pet.pet_name or 'Pet' }} ({{ pet.unique_id }})</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+            {% macro _val(field) %}{{ getattr(record, field, '') if record else '' }}{% endmacro %}
+            {% macro _dateval(field) %}{{ getattr(record, field, None).strftime('%Y-%m-%d') if record and getattr(record, field, None) else '' }}{% endmacro %}
+
+            {% macro input_text(field, label, placeholder='') %}
+            <div class="mb-3">
+                <label class="form-label">{{ label }}</label>
+                <input type="text" name="{{ field }}" class="form-control" value="{{ _val(field) }}" placeholder="{{ placeholder }}">
+            </div>
+            {% endmacro %}
+
+            {% macro input_num(field, label, step='any') %}
+            {% set val = getattr(record, field, None) if record else None %}
+            <div class="mb-3">
+                <label class="form-label">{{ label }}</label>
+                <input type="number" name="{{ field }}" class="form-control" value="{{ val if val is not none else '' }}" step="{{ step }}">
+            </div>
+            {% endmacro %}
+
+            {% macro input_date(field, label) %}
+            <div class="mb-3">
+                <label class="form-label">{{ label }}</label>
+                <input type="date" name="{{ field }}" class="form-control" value="{{ _dateval(field) }}">
+            </div>
+            {% endmacro %}
+
+            {% macro lang_textarea(field, label, rows=3) %}
+            {% set _raw = getattr(record, field, None) if record else None %}
+            <div class="lang-nav">
+                <button type="button" class="active" data-lang="{{ field }}_en" onclick="switchLangForm(this,'{{ field }}')">English</button>
+                <button type="button" data-lang="{{ field }}_ar" onclick="switchLangForm(this,'{{ field }}')">العربية</button>
+                <button type="button" data-lang="{{ field }}_fr" onclick="switchLangForm(this,'{{ field }}')">Français</button>
+            </div>
+            {% set en_val = vet_json(_raw, 'en') if _raw else '' %}
+            {% set ar_val = vet_json(_raw, 'ar') if _raw else '' %}
+            {% set fr_val = vet_json(_raw, 'fr') if _raw else '' %}
+            <div class="lang-panel active" data-group="{{ field }}" data-lang="{{ field }}_en">
+                <div class="mb-3"><label class="form-label">{{ label }} (English)</label><textarea name="{{ field }}_en" class="form-control" rows="{{ rows }}">{{ en_val }}</textarea></div>
+            </div>
+            <div class="lang-panel" data-group="{{ field }}" data-lang="{{ field }}_ar">
+                <div class="mb-3"><label class="form-label">{{ label }} (العربية)</label><textarea name="{{ field }}_ar" class="form-control" rows="{{ rows }}" dir="rtl">{{ ar_val }}</textarea></div>
+            </div>
+            <div class="lang-panel" data-group="{{ field }}" data-lang="{{ field }}_fr">
+                <div class="mb-3"><label class="form-label">{{ label }} (Français)</label><textarea name="{{ field }}_fr" class="form-control" rows="{{ rows }}">{{ fr_val }}</textarea></div>
+            </div>
+            {% endmacro %}
+
+            <div class="accordion" id="formAccordion">
+                <!-- Section 1: Visit Info -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#sec1">Visit Information</button></h2>
+                    <div id="sec1" class="accordion-collapse collapse show" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-md-6">{{ input_date('visit_date', 'Visit Date') }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 2: Signalment -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec2">Signalment</button></h2>
+                    <div id="sec2" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-md-4">{{ input_text('species', 'Species', 'Dog, Cat, etc.') }}</div>
+                                <div class="col-md-4">{{ input_text('breed', 'Breed', 'Golden Retriever, etc.') }}</div>
+                                <div class="col-md-4">{{ input_text('sex', 'Sex', 'Male / Female') }}</div>
+                                <div class="col-md-3">{{ input_num('age_years', 'Age (years)', 1) }}</div>
+                                <div class="col-md-3">{{ input_num('age_months', 'Age (months)', 1) }}</div>
+                                <div class="col-md-3">{{ input_num('weight_kg', 'Weight (kg)') }}</div>
+                                <div class="col-md-3">{{ input_text('color', 'Color', 'Brown, Black, etc.') }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 3: Vital Signs -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec3">Vital Signs</button></h2>
+                    <div id="sec3" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-md-4">{{ input_num('temperature_c', 'Temperature (°C)') }}</div>
+                                <div class="col-md-4">{{ input_num('heart_rate_bpm', 'Heart Rate (bpm)', 1) }}</div>
+                                <div class="col-md-4">{{ input_num('respiratory_rate_bpm', 'Respiratory Rate (bpm)', 1) }}</div>
+                                <div class="col-md-3">{{ input_num('blood_pressure_systolic', 'BP Systolic', 1) }}</div>
+                                <div class="col-md-3">{{ input_num('blood_pressure_diastolic', 'BP Diastolic', 1) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 4: History -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec4">History & Chief Complaint</button></h2>
+                    <div id="sec4" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            {{ lang_textarea('chief_complaint', 'Chief Complaint', 3) }}
+                            <div class="row"><div class="col-md-6">{{ input_text('history_duration', 'Duration', 'e.g. 3 days, 2 weeks') }}</div></div>
+                            {{ lang_textarea('history_text', 'History', 4) }}
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 5: Physical Exam -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec5">Physical Examination</button></h2>
+                    <div id="sec5" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            {{ lang_textarea('general_appearance', 'General Appearance', 2) }}
+                            <div class="row">
+                                <div class="col-md-6">{{ lang_textarea('eyes', 'Eyes', 2) }}</div>
+                                <div class="col-md-6">{{ lang_textarea('ears', 'Ears', 2) }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">{{ lang_textarea('nose', 'Nose', 2) }}</div>
+                                <div class="col-md-6">{{ lang_textarea('oral', 'Oral', 2) }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">{{ lang_textarea('dental', 'Dental', 2) }}</div>
+                                <div class="col-md-6">{{ lang_textarea('skin', 'Skin', 2) }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">{{ lang_textarea('coat', 'Coat', 2) }}</div>
+                                <div class="col-md-6">{{ lang_textarea('lymph_nodes', 'Lymph Nodes', 2) }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">{{ lang_textarea('cardiovascular', 'Cardiovascular', 2) }}</div>
+                                <div class="col-md-6">{{ lang_textarea('respiratory_sys', 'Respiratory', 2) }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">{{ lang_textarea('abdominal', 'Abdominal', 2) }}</div>
+                                <div class="col-md-6">{{ lang_textarea('musculoskeletal', 'Musculoskeletal', 2) }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">{{ lang_textarea('neurological', 'Neurological', 2) }}</div>
+                                <div class="col-md-6">{{ lang_textarea('urogenital', 'Urogenital', 2) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 6: Diagnostics -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec6">Diagnostics</button></h2>
+                    <div id="sec6" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            {{ lang_textarea('diagnostic_tests', 'Diagnostic Tests', 3) }}
+                            {{ lang_textarea('lab_results', 'Lab Results', 3) }}
+                            {{ lang_textarea('imaging', 'Imaging', 3) }}
+                            {{ lang_textarea('biopsy', 'Biopsy', 3) }}
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 7: Diagnosis -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec7">Diagnosis</button></h2>
+                    <div id="sec7" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            {{ lang_textarea('diagnosis', 'Diagnosis', 3) }}
+                            {{ lang_textarea('differential_diagnosis', 'Differential Diagnosis', 3) }}
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 8: Treatment -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec8">Treatment</button></h2>
+                    <div id="sec8" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            {{ lang_textarea('medications', 'Medications', 4) }}
+                            {{ lang_textarea('procedures', 'Procedures', 3) }}
+                            {{ lang_textarea('surgery', 'Surgery', 3) }}
+                            {{ lang_textarea('hospitalization', 'Hospitalization', 3) }}
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 9: Preventive -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec9">Preventive Care</button></h2>
+                    <div id="sec9" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            {{ lang_textarea('vaccinations', 'Vaccinations', 3) }}
+                            {{ lang_textarea('deworming', 'Deworming', 3) }}
+                            {{ lang_textarea('flea_tick_prevention', 'Flea/Tick Prevention', 3) }}
+                        </div>
+                    </div>
+                </div>
+                <!-- Section 10: Follow-up -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec10">Follow-up & Notes</button></h2>
+                    <div id="sec10" class="accordion-collapse collapse" data-bs-parent="#formAccordion">
+                        <div class="accordion-body">
+                            <div class="row"><div class="col-md-6">{{ input_date('follow_up_date', 'Follow-up Date') }}</div></div>
+                            {{ lang_textarea('recommendations', 'Recommendations', 4) }}
+                            {{ lang_textarea('notes', 'Notes', 4) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-3">
+                <button type="submit" class="btn btn-primary btn-lg">{% if record %}Update Record{% else %}Save Record{% endif %}</button>
+                <a href="{{ url_for('vet.vet_record_list', unique_id=pet.unique_id) }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+    function switchLangForm(btn, group) {
+        var parent = btn.closest('.section-card') || btn.closest('.accordion-body') || btn.parentElement.parentElement;
+        parent.querySelectorAll('.lang-nav button').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var lang = btn.getAttribute('data-lang');
+        parent.querySelectorAll('.lang-panel[data-group="' + group + '"]').forEach(function(p) { p.classList.remove('active'); });
+        var target = parent.querySelector('.lang-panel[data-group="' + group + '"][data-lang="' + lang + '"]');
+        if (target) target.classList.add('active');
+    }
+    </script>
+    <footer class="page-footer"><div class="footer-inner">&copy; 2026 Pet ID. All rights reserved.</div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

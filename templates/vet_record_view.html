@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vet Record - {{ pet.pet_name or 'Pet' }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .section-title { color: #146c94; font-weight: 700; font-size: 1.1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin: 28px 0 16px; }
+        .field-label { font-weight: 600; color: #64748b; font-size: 0.85rem; margin-bottom: 2px; }
+        .field-value { color: #102a43; margin-bottom: 12px; white-space: pre-wrap; }
+        .lang-tab { display: inline-block; padding: 4px 12px; margin: 2px; border-radius: 20px; font-size: 0.8rem; background: #f1f5f9; cursor: pointer; }
+        .lang-tab.active { background: #146c94; color: white; }
+        .lang-content { display: none; }
+        .lang-content.active { display: block; }
+        .action-bar { background: white; border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('vet.owner_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('vet.vet_record_list', unique_id=pet.unique_id) }}">{{ pet.pet_name or 'Pet' }} Records</a></li>
+                <li class="breadcrumb-item active">Record #{{ record.id }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <h2 class="mb-0">Veterinary Record</h2>
+            <span class="text-muted">{{ record.visit_date or 'No date' }}</span>
+        </div>
+
+        <div class="action-bar">
+            <a href="{{ url_for('vet.vet_record_edit', record_id=record.id) }}" class="btn btn-sm btn-primary">Edit</a>
+            <a href="{{ url_for('vet.download_vet_pdf', record_id=record.id) }}" class="btn btn-sm btn-outline-danger">PDF</a>
+            <a href="{{ url_for('vet.download_vet_excel', record_id=record.id) }}" class="btn btn-sm btn-outline-success">Excel</a>
+            <a href="{{ url_for('vet.download_vet_word', record_id=record.id) }}" class="btn btn-sm btn-outline-primary">Word</a>
+            <form method="POST" action="{{ url_for('vet.vet_record_delete', record_id=record.id) }}" class="d-inline" onsubmit="return confirm('Delete this record?');">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% macro display_field(label, field_name) %}
+            {% set raw = getattr(record, field_name, '') %}
+            {% if raw %}
+                {% set en = vet_json(raw, 'en') %}
+                {% set ar = vet_json(raw, 'ar') %}
+                {% set fr = vet_json(raw, 'fr') %}
+                <div class="field-label">{{ label }}</div>
+                <div class="field-value">
+                    <div class="lang-content active" data-lang="en">{{ en or '—' }}</div>
+                    {% if ar %}<div class="lang-content" data-lang="ar" dir="rtl">{{ ar }}</div>{% endif %}
+                    {% if fr %}<div class="lang-content" data-lang="fr">{{ fr }}</div>{% endif %}
+                </div>
+            {% endif %}
+        {% endmacro %}
+
+        {% macro display_simple(label, value) %}
+            {% if value %}
+                <div class="field-label">{{ label }}</div>
+                <div class="field-value">{{ value }}</div>
+            {% endif %}
+        {% endmacro %}
+
+        <div class="mb-3">
+            {% set has_ar = namespace(value=false) %}
+            {% set has_fr = namespace(value=false) %}
+            <span class="lang-tab active" onclick="switchLang(this,'en')">English</span>
+            <span class="lang-tab" onclick="switchLang(this,'ar')">العربية</span>
+            <span class="lang-tab" onclick="switchLang(this,'fr')">Français</span>
+        </div>
+
+        <div class="card p-4">
+            <h4 class="section-title">Signalment</h4>
+            {{ display_simple('Species', record.species) }}
+            {{ display_simple('Breed', record.breed) }}
+            {{ display_simple('Sex', record.sex) }}
+            {{ display_simple('Age', (record.age_years ~ 'y ' ~ record.age_months ~ 'm') if record.age_years or record.age_months else '') }}
+            {{ display_simple('Weight', (record.weight_kg ~ ' kg') if record.weight_kg else '') }}
+            {{ display_simple('Color', record.color) }}
+
+            <h4 class="section-title">Vital Signs</h4>
+            {{ display_simple('Temperature', (record.temperature_c ~ ' °C') if record.temperature_c else '') }}
+            {{ display_simple('Heart Rate', (record.heart_rate_bpm ~ ' bpm') if record.heart_rate_bpm else '') }}
+            {{ display_simple('Respiratory Rate', (record.respiratory_rate_bpm ~ ' bpm') if record.respiratory_rate_bpm else '') }}
+            {{ display_simple('Blood Pressure', (record.blood_pressure_systolic ~ '/' ~ record.blood_pressure_diastolic ~ ' mmHg') if record.blood_pressure_systolic else '') }}
+
+            <h4 class="section-title">History</h4>
+            {{ display_field('Chief Complaint', 'chief_complaint') }}
+            {{ display_simple('Duration', record.history_duration) }}
+            {{ display_field('History', 'history_text') }}
+
+            <h4 class="section-title">Physical Examination</h4>
+            {{ display_field('General Appearance', 'general_appearance') }}
+            {{ display_field('Eyes', 'eyes') }}
+            {{ display_field('Ears', 'ears') }}
+            {{ display_field('Nose', 'nose') }}
+            {{ display_field('Oral', 'oral') }}
+            {{ display_field('Dental', 'dental') }}
+            {{ display_field('Skin', 'skin') }}
+            {{ display_field('Coat', 'coat') }}
+            {{ display_field('Lymph Nodes', 'lymph_nodes') }}
+            {{ display_field('Cardiovascular', 'cardiovascular') }}
+            {{ display_field('Respiratory', 'respiratory_sys') }}
+            {{ display_field('Abdominal', 'abdominal') }}
+            {{ display_field('Musculoskeletal', 'musculoskeletal') }}
+            {{ display_field('Neurological', 'neurological') }}
+            {{ display_field('Urogenital', 'urogenital') }}
+
+            <h4 class="section-title">Diagnostics</h4>
+            {{ display_field('Diagnostic Tests', 'diagnostic_tests') }}
+            {{ display_field('Lab Results', 'lab_results') }}
+            {{ display_field('Imaging', 'imaging') }}
+            {{ display_field('Biopsy', 'biopsy') }}
+
+            <h4 class="section-title">Diagnosis</h4>
+            {{ display_field('Diagnosis', 'diagnosis') }}
+            {{ display_field('Differential Diagnosis', 'differential_diagnosis') }}
+
+            <h4 class="section-title">Treatment</h4>
+            {{ display_field('Medications', 'medications') }}
+            {{ display_field('Procedures', 'procedures') }}
+            {{ display_field('Surgery', 'surgery') }}
+            {{ display_field('Hospitalization', 'hospitalization') }}
+
+            <h4 class="section-title">Preventive Care</h4>
+            {{ display_field('Vaccinations', 'vaccinations') }}
+            {{ display_field('Deworming', 'deworming') }}
+            {{ display_field('Flea/Tick Prevention', 'flea_tick_prevention') }}
+
+            <h4 class="section-title">Follow-up</h4>
+            {{ display_simple('Follow-up Date', record.follow_up_date) }}
+            {{ display_field('Recommendations', 'recommendations') }}
+            {{ display_field('Notes', 'notes') }}
+        </div>
+    </div>
+
+    <script>
+    function switchLang(el, lang) {
+        document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        document.querySelectorAll('.lang-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll(`.lang-content[data-lang="${lang}"]`).forEach(c => c.classList.add('active'));
+    }
+    </script>
+    <footer class="page-footer"><div class="footer-inner">&copy; 2026 Pet ID. All rights reserved.</div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
